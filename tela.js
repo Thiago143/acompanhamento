@@ -2,7 +2,7 @@
 // Página de acompanhamento, somente leitura. Os dados chegam cifrados do ramo «dados» deste
 // repositório (AES-256-GCM, chave por PBKDF2-SHA256) e só se abrem com a senha, neste navegador.
 // A página nunca envia nada: só lê.
-const REPO = "Thiago143/acompanhamento", RAMO = "dados", VERSAO = "2026-12-18.1";
+const REPO = "Thiago143/acompanhamento", RAMO = "dados", VERSAO = "2026-12-18.2";
 const LER_MS = 90000, FUSO = "America/Sao_Paulo", GUARDA = "acomp.chave.v1";
 const SITUACOES = ["A fazer", "Em andamento", "Aguardando retorno", "A conferir", "Concluída"];
 const CAMPOS = {status: "Situação", due: "Prazo", time: "Hora do prazo", follow: "Próxima cobrança", owner: "Seção", person: "Responsável", title: "Tarefa", term: "Natureza do prazo", detail: "Entrega", source: "Fonte"};
@@ -183,26 +183,28 @@ async function conferirVersao() {
   } catch { /* tenta de novo na próxima */ }
 }
 
+// cls pinta a etiqueta; borda (faixa à esquerda) só para o que pede ação já: vermelha se o prazo passou,
+// amarela se vence ou deve ser cobrado hoje. O resto leva só a etiqueta, para a faixa não perder a força.
 function rotulo(t, agora) {
   const hoje = agora.slice(0, 10);
   if (t.prazo) {
-    const d = difDias(hoje, t.prazo), r = {dia: fmtDia(t.prazo), hora: t.hora || "", cls: "", tag: ""};
-    if (atrasada(t, agora)) { r.cls = "critico"; r.tag = "Prazo ultrapassado"; }
-    else if (d === 0) { r.cls = "alerta"; r.tag = "Vence hoje"; }
+    const d = difDias(hoje, t.prazo), r = {dia: fmtDia(t.prazo), hora: t.hora || "", cls: "", tag: "", borda: ""};
+    if (atrasada(t, agora)) { r.cls = r.borda = "critico"; r.tag = "Prazo ultrapassado"; }
+    else if (d === 0) { r.cls = r.borda = "alerta"; r.tag = "Vence hoje"; }
     else if (d === 1) { r.cls = "alerta"; r.tag = "Vence amanhã"; }
     else if (d <= 3) { r.cls = "alerta"; r.tag = `Vence em ${d} dias`; }
     return r;
   }
   if (t.cobranca) {
     const d = difDias(hoje, t.cobranca);
-    return {dia: fmtDia(t.cobranca), hora: "cobrança", cls: d <= 0 ? "alerta" : "", tag: d === 0 ? "Cobrar hoje" : d < 0 ? "Cobrança pendente" : ""};
+    return {dia: fmtDia(t.cobranca), hora: "cobrança", cls: d <= 0 ? "alerta" : "", tag: d === 0 ? "Cobrar hoje" : d < 0 ? "Cobrança pendente" : "", borda: d === 0 ? "alerta" : ""};
   }
-  return {dia: "Sem data", hora: "", cls: "", tag: ""};
+  return {dia: "Sem data", hora: "", cls: "", tag: "", borda: ""};
 }
 
 function linha(t, agora, compacta) {
   const li = no("li", "item"), r = rotulo(t, agora), hoje = agora.slice(0, 10);
-  if (r.cls) li.classList.add(r.cls);
+  if (r.borda) li.classList.add(r.borda);
   li.tabIndex = 0;
   li.addEventListener("click", () => detalhe(t.id));
   li.addEventListener("keydown", e => { if (e.key === "Enter") detalhe(t.id); });
