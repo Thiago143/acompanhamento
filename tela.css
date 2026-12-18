@@ -180,3 +180,20 @@ dialog::backdrop{background:#10283d79}
 @media (min-width:1100px) and (min-height:680px){#app{height:100vh}}
 @media (max-width:1099px){.grade{grid-template-columns:210px minmax(0,1fr)}.grade>.coluna:last-child{grid-column:1/-1}.coluna-corpo{max-height:70vh}}
 @media (max-width:700px){.cabeca{flex-wrap:wrap;align-items:flex-start}.grade{grid-template-columns:1fr}.grupos{max-height:40vh}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis .kpi:first-child{grid-column:1/-1}.mast-in{flex-wrap:wrap;padding:8px 14px}.mast-dir{gap:10px;flex-wrap:wrap}.cabeca,.kpis,.grade,.rodape{padding-left:14px;padding-right:14px}.lista-acoes,#busca{width:100%}.campos{grid-template-columns:1fr}.rodape{flex-direction:column}}
+
+/* Pauta de reunião: botão no cabeçalho; aberta, ocupa o lugar dos números e das colunas */
+.cabeca-dir{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.bpauta{border:1px solid var(--teal);color:var(--teal);background:var(--paper);border-radius:6px;padding:8px 14px;font-weight:650;font-size:.92rem}
+.bpauta:hover,.bpauta[aria-expanded="true"]{background:#e6f2f0}
+#app.com-pauta .kpis,#app.com-pauta .grade{display:none!important}
+.pauta{flex:1;min-height:0;overflow:auto;padding:0 24px 14px}
+.pauta-cab{margin-bottom:10px}.pauta-cab h2{font-size:1.3rem;letter-spacing:-.02em;margin:0}
+.pauta-nota{color:var(--muted);font-size:.84rem;margin:3px 0 0}
+.pauta-grade{columns:2 420px;column-gap:12px}
+.pauta-cartao{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:14px 18px;break-inside:avoid;display:inline-block;width:100%;margin:0 0 12px}
+.pauta-cartao h3{font-size:1.04rem;margin:0 0 9px;letter-spacing:-.01em}
+.pauta-lead{color:var(--muted);font-size:.88rem;margin:-3px 0 9px}
+.pauta-itens{margin:0;padding-left:1.4em;display:grid;gap:8px;list-style:disc}ol.pauta-itens{list-style:decimal}.pauta-itens li{display:list-item}.pauta-itens li{font-size:.95rem}
+.pauta-itens small{display:block;color:var(--muted);font-size:.82rem;margin-top:2px}
+.pauta-aviso{margin:12px 0 0;padding:8px 11px;background:#f8efda;color:#5d4517;border-radius:6px;font-size:.87rem}
+@media(max-width:860px){.pauta{padding-left:14px;padding-right:14px}}

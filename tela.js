@@ -2,7 +2,7 @@
 // Página de acompanhamento, somente leitura. Os dados chegam cifrados do ramo «dados» deste
 // repositório (AES-256-GCM, chave por PBKDF2-SHA256) e só se abrem com a senha, neste navegador.
 // A página nunca envia nada: só lê.
-const REPO = "Thiago143/acompanhamento", RAMO = "dados", VERSAO = "2026-12-18.3";
+const REPO = "Thiago143/acompanhamento", RAMO = "dados", VERSAO = "2026-12-18.4";
 const LER_MS = 90000, FUSO = "America/Sao_Paulo", GUARDA = "acomp.chave.v1", VISTA = "acomp.vista.v1";
 const SITUACOES = ["A fazer", "Em andamento", "Aguardando retorno", "A conferir", "Concluída"];
 const CAMPOS = {status: "Situação", due: "Prazo", time: "Hora do prazo", follow: "Próxima cobrança", owner: "Seção", person: "Responsável", title: "Tarefa", term: "Natureza do prazo", detail: "Entrega", source: "Fonte"};
@@ -93,6 +93,7 @@ function lerVista() {
     card: v && Object.hasOwn(CARTOES, v.card) ? v.card : "abertas",
     por,
     grupo: v && typeof v.grupo === "string" && POR[por].valida(v.grupo) ? v.grupo : null,
+    pauta: !!(v && v.pauta),
   };
 }
 function guardarVista() { try { localStorage.setItem(VISTA, JSON.stringify(vista)); } catch { /* sem armazenamento: só não lembra */ } }
@@ -456,6 +457,46 @@ function desenharLateral() {
   return a;
 }
 
+// Pauta de reunião (opcional, chega cifrada nos dados): o botão abre e fecha; a escolha fica guardada.
+// Aberta, ela ocupa o lugar dos números e das colunas, e só é redesenhada quando muda.
+let pautaFeita = "";
+function desenharPauta() {
+  const p = dados && dados.pauta, b = $("bPauta"), s = $("pauta");
+  const tem = !!(p && Array.isArray(p.secoes) && p.secoes.length), aberta = tem && vista.pauta;
+  b.hidden = !tem;
+  b.textContent = aberta ? "Voltar às tarefas" : ((p && p.botao) || "Pauta");
+  b.setAttribute("aria-expanded", String(aberta));
+  s.hidden = !aberta;
+  $("app").classList.toggle("com-pauta", aberta);
+  if (!aberta) { pautaFeita = ""; return; }
+  const assinatura = JSON.stringify(p);
+  if (assinatura === pautaFeita) return;
+  pautaFeita = assinatura;
+  const cab = no("div", "pauta-cab"), tit = no("div");
+  if (p.kicker) tit.append(no("p", "kicker", p.kicker));
+  tit.append(no("h2", "", p.titulo || "Pauta"));
+  if (p.nota) tit.append(no("p", "pauta-nota", p.nota));
+  cab.append(tit);
+  const grade = no("div", "pauta-grade");
+  for (const sec of p.secoes) {
+    const c = no("article", "pauta-cartao");
+    c.append(no("h3", "", sec.titulo || ""));
+    if (sec.lead) c.append(no("p", "pauta-lead", sec.lead));
+    const l = no(sec.numerada ? "ol" : "ul", "pauta-itens");
+    for (const it of sec.itens || []) {
+      const li = no("li");
+      if (it.forte) li.append(no("b", "", it.forte), " ");
+      if (it.texto) li.append(it.texto);
+      if (it.ref) li.append(no("small", "", it.ref));
+      l.append(li);
+    }
+    c.append(l);
+    if (sec.aviso) c.append(no("p", "pauta-aviso", sec.aviso));
+    grade.append(c);
+  }
+  s.replaceChildren(cab, grade);
+}
+
 function desenhar() {
   if (!dados) return;
   const hoje = agoraSP().slice(0, 10);
@@ -472,6 +513,7 @@ function desenhar() {
     else if (d > 0) cont.append(no("strong", "", String(d)), no("span", "", (d === 1 ? "dia para " : "dias para ") + fmtDia(dados.evento)));
   }
 
+  desenharPauta();
   desenharTarefas(false);
   const a = desenharLateral();
   $("rodape").textContent = ["Somente leitura", "confere sozinha a cada 1 min 30 s", "retrato de " + quando(dados.gerado_em), a.ultimo ? "último registro do Atalaia " + quando(a.ultimo) : "", acesa ? "tela mantida acesa" : ""].filter(Boolean).join(" · ");
@@ -526,6 +568,7 @@ $("busca").addEventListener("input", () => {
 });
 $("busca").addEventListener("keydown", e => { if (e.key === "Escape" && busca) { e.preventDefault(); limparBusca(); desenharTarefas(true); } });
 $("limpar").addEventListener("click", limparTudo);
+$("bPauta").addEventListener("click", () => { vista.pauta = !vista.pauta; guardarVista(); desenharPauta(); window.scrollTo({top: 0}); });
 $("fechar").addEventListener("click", () => $("detalhe").close());
 $("detalhe").addEventListener("click", e => { if (e.target === $("detalhe")) $("detalhe").close(); });
 $("sair").addEventListener("click", () => { localStorage.removeItem(GUARDA); localStorage.removeItem(VISTA); location.reload(); });
