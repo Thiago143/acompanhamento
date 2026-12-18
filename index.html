@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#112e40">
 <title>Acompanhamento</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23112e40'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='%23d9e1dc' stroke-width='3'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="tela.css?v=2026-12-18.2">
-<script defer src="tela.js?v=2026-12-18.2"></script>
+<link rel="stylesheet" href="tela.css?v=2026-12-18.3">
+<script defer src="tela.js?v=2026-12-18.3"></script>
 </head>
 <body>
 <main id="trava" class="trava" hidden>
@@ -36,31 +36,44 @@
     <div class="contagem" id="contagem"></div>
   </div>
 
-  <section class="kpis" aria-label="Resumo das tarefas">
-    <div class="kpi"><span>Tarefas abertas</span><strong id="kAbertas">—</strong></div>
-    <div class="kpi"><span><i class="ponto critico" aria-hidden="true"></i>Prazo ultrapassado</span><strong id="kAtrasadas">—</strong></div>
-    <div class="kpi"><span><i class="ponto alerta" aria-hidden="true"></i>Vencem em até 3 dias</span><strong id="kLogo">—</strong></div>
-    <div class="kpi"><span>Aguardam retorno</span><strong id="kRetorno">—</strong></div>
-    <div class="kpi"><span>Concluídas</span><strong id="kFeitas">—</strong></div>
+  <section class="kpis" aria-label="Resumo das tarefas. Clique num número para ver as tarefas dele.">
+    <button type="button" class="kpi" data-cartao="abertas"><span class="kpi-rot">Tarefas abertas</span><span class="kpi-linha"><strong id="kAbertas">—</strong><small class="kpi-ver"></small></span></button>
+    <button type="button" class="kpi" data-cartao="atrasadas"><span class="kpi-rot"><i class="ponto critico" aria-hidden="true"></i>Prazo ultrapassado</span><span class="kpi-linha"><strong id="kAtrasadas">—</strong><small class="kpi-ver"></small></span></button>
+    <button type="button" class="kpi" data-cartao="logo"><span class="kpi-rot"><i class="ponto alerta" aria-hidden="true"></i>Vencem em até 3 dias</span><span class="kpi-linha"><strong id="kLogo">—</strong><small class="kpi-ver"></small></span></button>
+    <button type="button" class="kpi" data-cartao="retorno"><span class="kpi-rot">Aguardam retorno</span><span class="kpi-linha"><strong id="kRetorno">—</strong><small class="kpi-ver"></small></span></button>
+    <button type="button" class="kpi" data-cartao="feitas"><span class="kpi-rot">Concluídas</span><span class="kpi-linha"><strong id="kFeitas">—</strong><small class="kpi-ver"></small></span></button>
   </section>
 
   <div class="grade">
-    <section class="coluna" aria-labelledby="hMeu">
-      <div class="coluna-cab"><h2 id="hMeu">Com o senhor</h2><span class="meta" id="nMeu"></span></div>
+    <nav class="coluna navega" aria-labelledby="hNavega">
+      <div class="coluna-cab"><h2 id="hNavega">Ver por</h2></div>
+      <div class="abas" role="group" aria-label="Organizar as tarefas por">
+        <button type="button" data-por="prazo">Prazo</button>
+        <button type="button" data-por="secao">Seção</button>
+        <button type="button" data-por="situacao">Situação</button>
+      </div>
+      <ol id="grupos" class="coluna-corpo grupos"></ol>
+    </nav>
+
+    <section class="coluna painel-tarefas" aria-labelledby="hLista">
+      <div class="lista-cab">
+        <div class="lista-titulo"><h2 id="hLista"></h2><p class="meta" id="nLista"></p></div>
+        <div class="lista-acoes">
+          <input id="busca" type="search" placeholder="Buscar tarefa" aria-label="Buscar tarefa" autocomplete="off" spellcheck="false">
+          <button type="button" id="limpar" class="textbtn" hidden>Limpar filtros</button>
+        </div>
+      </div>
+      <div class="coluna-corpo" id="lista"></div>
+    </section>
+
+    <section class="coluna" aria-labelledby="hFeed">
+      <div class="coluna-cab"><h2 id="hFeed">Últimas atualizações</h2><span class="meta" id="atalaiaSit"></span></div>
       <div class="coluna-corpo">
         <div id="propostasBloco" hidden><h3 class="sub">Para liberar no WhatsApp</h3><ol id="propostas"></ol></div>
         <div id="lembretesBloco" hidden><h3 class="sub">Próximos lembretes</h3><ol id="lembretes"></ol></div>
-        <h3 class="sub" id="hTarefasMeu">Tarefas</h3>
-        <ol id="meu" class="lista"></ol>
+        <h3 class="sub" id="hAndamentos" hidden>Andamentos</h3>
+        <ol id="feed"></ol>
       </div>
-    </section>
-    <section class="coluna" aria-labelledby="hFeed">
-      <div class="coluna-cab"><h2 id="hFeed">Últimas atualizações</h2><span class="meta" id="atalaiaSit"></span></div>
-      <div class="coluna-corpo"><ol id="feed"></ol></div>
-    </section>
-    <section class="coluna" aria-labelledby="hSecoes">
-      <div class="coluna-cab"><h2 id="hSecoes">Com as seções</h2><span class="meta" id="nSecoes"></span></div>
-      <div class="coluna-corpo" id="secoes"></div>
     </section>
   </div>
 
@@ -71,6 +84,7 @@
   <div class="modal-head"><div><p class="kicker" id="dSecao"></p><h2 id="dTitulo"></h2></div><button class="fechar" id="fechar" aria-label="Fechar">×</button></div>
   <div class="modal-body">
     <dl id="dCampos" class="campos"></dl>
+    <p class="modal-acoes"><button type="button" class="textbtn" id="dVerSecao"></button></p>
     <h3>Andamentos recentes</h3>
     <ol id="dHist" class="hist"></ol>
     <p id="dMais" class="meta"></p>
