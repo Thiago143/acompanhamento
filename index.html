@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="theme-color" content="#112e40">
+<title>Acompanhamento</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23112e40'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='%23d9e1dc' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="tela.css?v=2026-12-18.1">
+<script defer src="tela.js?v=2026-12-18.1"></script>
+</head>
+<body>
+<main id="trava" class="trava" hidden>
+  <form id="formSenha" class="trava-cartao" autocomplete="off">
+    <p class="kicker">Acesso restrito</p>
+    <h1>Acompanhamento</h1>
+    <p class="meta">Digite a senha para abrir. Os dados chegam cifrados e só se abrem neste navegador.</p>
+    <label>Senha<input id="senha" type="password" autocomplete="current-password" spellcheck="false" autocapitalize="off" required></label>
+    <label class="marcar"><input id="lembrar" type="checkbox" checked> Lembrar neste computador</label>
+    <button class="primary" id="entrar">Abrir</button>
+    <p id="erroSenha" class="erro" role="alert" hidden></p>
+  </form>
+</main>
+
+<div id="app" hidden>
+  <header class="mast"><div class="mast-in">
+    <div class="brand"><span class="check-icon" aria-hidden="true"></span><strong id="unidade"></strong><span class="divider"></span><span id="subunidade"></span></div>
+    <div class="mast-dir"><span id="sinc" class="sinc" role="status"></span><time id="data"></time><time id="relogio" class="relogio"></time></div>
+  </div></header>
+
+  <div class="cabeca">
+    <div><p class="kicker" id="kicker"></p><h1 id="titulo"></h1></div>
+    <div class="contagem" id="contagem"></div>
+  </div>
+
+  <section class="kpis" aria-label="Resumo das tarefas">
+    <div class="kpi"><span>Tarefas abertas</span><strong id="kAbertas">—</strong></div>
+    <div class="kpi"><span><i class="ponto critico" aria-hidden="true"></i>Prazo ultrapassado</span><strong id="kAtrasadas">—</strong></div>
+    <div class="kpi"><span><i class="ponto alerta" aria-hidden="true"></i>Vencem em até 3 dias</span><strong id="kLogo">—</strong></div>
+    <div class="kpi"><span>Aguardam retorno</span><strong id="kRetorno">—</strong></div>
+    <div class="kpi"><span>Concluídas</span><strong id="kFeitas">—</strong></div>
+  </section>
+
+  <div class="grade">
+    <section class="coluna" aria-labelledby="hMeu">
+      <div class="coluna-cab"><h2 id="hMeu">Com o senhor</h2><span class="meta" id="nMeu"></span></div>
+      <div class="coluna-corpo">
+        <div id="propostasBloco" hidden><h3 class="sub">Para liberar no WhatsApp</h3><ol id="propostas"></ol></div>
+        <div id="lembretesBloco" hidden><h3 class="sub">Próximos lembretes</h3><ol id="lembretes"></ol></div>
+        <h3 class="sub" id="hTarefasMeu">Tarefas</h3>
+        <ol id="meu" class="lista"></ol>
+      </div>
+    </section>
+    <section class="coluna" aria-labelledby="hFeed">
+      <div class="coluna-cab"><h2 id="hFeed">Últimas atualizações</h2><span class="meta" id="atalaiaSit"></span></div>
+      <div class="coluna-corpo"><ol id="feed"></ol></div>
+    </section>
+    <section class="coluna" aria-labelledby="hSecoes">
+      <div class="coluna-cab"><h2 id="hSecoes">Com as seções</h2><span class="meta" id="nSecoes"></span></div>
+      <div class="coluna-corpo" id="secoes"></div>
+    </section>
+  </div>
+
+  <footer class="rodape"><span id="rodape"></span><button id="sair" class="textbtn">Sair deste computador</button></footer>
+</div>
+
+<dialog id="detalhe" aria-labelledby="dTitulo">
+  <div class="modal-head"><div><p class="kicker" id="dSecao"></p><h2 id="dTitulo"></h2></div><button class="fechar" id="fechar" aria-label="Fechar">×</button></div>
+  <div class="modal-body">
+    <dl id="dCampos" class="campos"></dl>
+    <h3>Andamentos recentes</h3>
+    <ol id="dHist" class="hist"></ol>
+    <p id="dMais" class="meta"></p>
+  </div>
+</dialog>
+<noscript>Esta página precisa de JavaScript.</noscript>
+</body>
+</html>
