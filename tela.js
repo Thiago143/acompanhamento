@@ -2,7 +2,7 @@
 // Página de acompanhamento, somente leitura. Os dados chegam cifrados do ramo «dados» deste
 // repositório (AES-256-GCM, chave por PBKDF2-SHA256) e só se abrem com a senha, neste navegador.
 // A página nunca envia nada: só lê.
-const REPO = "Thiago143/acompanhamento", RAMO = "dados", VERSAO = "2026-12-18.4";
+const REPO = "Thiago143/acompanhamento", RAMO = "dados", VERSAO = "2026-12-31.1";
 const LER_MS = 90000, FUSO = "America/Sao_Paulo", GUARDA = "acomp.chave.v1", VISTA = "acomp.vista.v1";
 const SITUACOES = ["A fazer", "Em andamento", "Aguardando retorno", "A conferir", "Concluída"];
 const CAMPOS = {status: "Situação", due: "Prazo", time: "Hora do prazo", follow: "Próxima cobrança", owner: "Seção", person: "Responsável", title: "Tarefa", term: "Natureza do prazo", detail: "Entrega", source: "Fonte"};
@@ -485,7 +485,10 @@ function desenharPauta() {
     const l = no(sec.numerada ? "ol" : "ul", "pauta-itens");
     for (const it of sec.itens || []) {
       const li = no("li");
-      if (it.forte) li.append(no("b", "", it.forte), " ");
+      if (/^https:\/\/thiago143\.github\.io\//.test(it.link || "")) {       // atalho para outra página da casa: abre numa aba nova
+        const a = no("a", "bpauta", it.forte || "Abrir");
+        a.href = it.link; a.target = "_blank"; a.rel = "noopener noreferrer"; li.append(a, " ");
+      } else if (it.forte) li.append(no("b", "", it.forte), " ");
       if (it.texto) li.append(it.texto);
       if (it.ref) li.append(no("small", "", it.ref));
       l.append(li);
